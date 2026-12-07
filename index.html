@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Floor One: an unofficial Dungeon Crawler Carl fan game. Get Carl and Princess Donut to the stairs before the floor collapses." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d12'/%3E%3Cpath d='M6 9h7v7h7v7h7' fill='none' stroke='%2358ff8a' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <title>Floor One — an unofficial Dungeon Crawler Carl fan game</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene" aria-label="Game view"></canvas>
+
+      <!-- Labels pinned to things in the scene. -->
+      <div id="labels" aria-hidden="true">
+        <div id="prompt" class="pin prompt" hidden><kbd>E</kbd><span id="prompt-text"></span></div>
+        <div id="bark" class="pin bark" hidden></div>
+        <div id="hiss" class="pin hiss" hidden>HISS!</div>
+        <div id="foe" class="pin foe" hidden>
+          <div class="foe-name">GOBLIN FOREMAN <span id="foe-state"></span></div>
+          <div class="foe-bar"><div id="foe-fill"></div></div>
+        </div>
+        <div id="pad-flag" class="pin pad-flag" hidden>ON THE PAD</div>
+      </div>
+
+      <div id="hud" hidden>
+        <div class="hud-corner tl">
+          <div class="panel vitals">
+            <div class="hp-row">
+              <span class="who">CARL</span>
+              <div class="bar" role="progressbar" aria-label="Health" aria-valuemin="0" aria-valuemax="100" id="hp-bar"><div id="hp-fill"></div></div>
+              <span id="hp-num">100</span>
+            </div>
+            <div class="inv-row">
+              <span id="inv-biscuit" class="chip"></span>
+              <span id="inv-pass" class="chip"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-corner tc">
+          <div class="panel clock" id="clock-panel">
+            <span class="clock-label" id="clock-label">FLOOR COLLAPSES IN</span>
+            <span id="clock">8:00</span>
+          </div>
+        </div>
+
+        <div class="hud-corner tr">
+          <div class="panel objective">
+            <div class="small-label">OBJECTIVE</div>
+            <div id="objective"></div>
+            <div id="location"></div>
+          </div>
+        </div>
+
+        <!-- The Dungeon AI talks from the corner, clear of Carl and anything charging him. -->
+        <div class="hud-corner bl" aria-live="polite">
+          <div id="achievement" class="achievement" hidden></div>
+          <div id="feed"></div>
+        </div>
+
+        <div class="hud-corner br">
+          <div class="keys" id="keys"></div>
+        </div>
+
+        <div id="dialogue" class="dialogue" hidden>
+          <div id="dialogue-speaker" class="speaker"></div>
+          <div id="dialogue-text" class="line"></div>
+          <div class="dialogue-foot">
+            <span><kbd>E</kbd> next</span>
+            <button id="dialogue-skip" type="button"><kbd>Q</kbd> skip</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="hurt" aria-hidden="true"></div>
+      <div id="fade" aria-hidden="true"></div>
+
+      <section id="title" class="overlay">
+        <div class="card title-card">
+          <p class="eyebrow" id="title-tagline"></p>
+          <h1 id="title-name"></h1>
+          <p class="premise" id="title-premise"></p>
+          <ul class="controls" id="title-controls"></ul>
+          <button id="start" type="button" class="primary">Enter the dungeon <kbd>Enter</kbd></button>
+          <p class="credit" id="title-credit"></p>
+        </div>
+      </section>
+
+      <section id="pause" class="overlay" hidden>
+        <div class="card">
+          <h2>PAUSED</h2>
+          <p class="premise">The floor, the foreman and the clock are all holding still.</p>
+          <ul class="controls" id="pause-controls"></ul>
+          <div class="row">
+            <button id="resume" type="button" class="primary">Resume <kbd>Esc</kbd></button>
+            <button id="mute" type="button">Sound: on <kbd>M</kbd></button>
+          </div>
+        </div>
+      </section>
+
+      <section id="end" class="overlay" hidden>
+        <div class="card end-card">
+          <p class="eyebrow" id="end-eyebrow"></p>
+          <h2 id="end-title"></h2>
+          <p class="premise" id="end-detail"></p>
+          <dl id="end-stats"></dl>
+          <button id="again" type="button" class="primary"></button>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
