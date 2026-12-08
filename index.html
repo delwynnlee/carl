@@ -2,7 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#07080b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Floor One" />
     <meta name="description" content="Floor One: an unofficial Dungeon Crawler Carl fan game. Get Carl and Princess Donut to the stairs before the floor collapses." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d12'/%3E%3Cpath d='M6 9h7v7h7v7h7' fill='none' stroke='%2358ff8a' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
     <title>Floor One — an unofficial Dungeon Crawler Carl fan game</title>
@@ -13,7 +18,7 @@
 
       <!-- Labels pinned to things in the scene. -->
       <div id="labels" aria-hidden="true">
-        <div id="prompt" class="pin prompt" hidden><kbd>E</kbd><span id="prompt-text"></span></div>
+        <div id="prompt" class="pin prompt" hidden><kbd>E</kbd><span class="use-badge touch-only">USE</span><span id="prompt-text"></span></div>
         <div id="bark" class="pin bark" hidden></div>
         <div id="hiss" class="pin hiss" hidden>HISS!</div>
         <div id="foe" class="pin foe" hidden>
@@ -21,6 +26,18 @@
           <div class="foe-bar"><div id="foe-fill"></div></div>
         </div>
         <div id="pad-flag" class="pin pad-flag" hidden>ON THE PAD</div>
+      </div>
+
+      <!-- Touch controls: a thumb stick on the left half, action buttons on the right. -->
+      <div id="touch" hidden>
+        <div id="stick-zone" aria-hidden="true"></div>
+        <div id="stick" aria-hidden="true"><div id="stick-knob"></div></div>
+        <div class="tpad">
+          <div id="t-punch" class="tbtn punch" data-action="punch" role="button" aria-label="Punch"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.3 5.8 5.9-2.6-2.7 5.6 5.9 1.9-5.8 2 2.6 5.6-6-2.4L12 22.5l-2.2-5.1-6 2.4 2.6-5.6-5.8-2 5.9-1.9-2.7-5.6 5.9 2.6z"/></svg><span>PUNCH</span></div>
+          <div id="t-dodge" class="tbtn dodge" data-action="dodge" role="button" aria-label="Dodge"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path class="line" d="M4 6l6 6-6 6M12 6l6 6-6 6"/></svg><span>DODGE</span></div>
+          <div id="t-use" class="tbtn use" data-action="interact" role="button" aria-label="Use"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.6"/><circle class="line" cx="12" cy="12" r="8.4"/></svg><span id="t-use-label">USE</span></div>
+          <div id="t-eat" class="tbtn eat" data-action="biscuit" role="button" aria-label="Eat biscuit"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="hole" cx="8.5" cy="9" r="1.4"/><circle class="hole" cx="14.5" cy="8" r="1.2"/><circle class="hole" cx="15" cy="14.5" r="1.5"/><circle class="hole" cx="9.5" cy="15" r="1.1"/></svg><span>EAT <b id="t-eat-count"></b></span></div>
+        </div>
       </div>
 
       <div id="hud" hidden>
@@ -43,6 +60,7 @@
             <span class="clock-label" id="clock-label">FLOOR COLLAPSES IN</span>
             <span id="clock">8:00</span>
           </div>
+          <div id="t-pause" class="tbtn pause touch-only" data-action="pause" role="button" aria-label="Pause"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"/></svg></div>
         </div>
 
         <div class="hud-corner tr">
@@ -67,7 +85,8 @@
           <div id="dialogue-speaker" class="speaker"></div>
           <div id="dialogue-text" class="line"></div>
           <div class="dialogue-foot">
-            <span><kbd>E</kbd> next</span>
+            <span class="kb-only"><kbd>E</kbd> next</span>
+            <span class="touch-only">Tap here or USE for the next line</span>
             <button id="dialogue-skip" type="button"><kbd>Q</kbd> skip</button>
           </div>
         </div>
@@ -82,6 +101,7 @@
           <h1 id="title-name"></h1>
           <p class="premise" id="title-premise"></p>
           <ul class="controls" id="title-controls"></ul>
+          <p class="tip touch-only portrait-only">Tip: turn your phone sideways for a wider view.</p>
           <button id="start" type="button" class="primary">Enter the dungeon <kbd>Enter</kbd></button>
           <p class="credit" id="title-credit"></p>
         </div>

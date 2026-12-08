@@ -423,6 +423,18 @@ kbd {
 .bark.flip {
   border-radius: 12px 12px 2px 12px;
 }
+.bark.below {
+  border-radius: 2px 12px 12px 12px;
+}
+.bark.below.flip {
+  border-radius: 12px 2px 12px 12px;
+}
+/* The cues that time a dodge or a stamp draw over the HUD panels, never under them. */
+.hiss,
+.prompt.urgent,
+.pad-flag {
+  z-index: 5;
+}
 .hiss {
   padding: 3px 12px;
   background: #fff24a;
@@ -710,5 +722,499 @@ button.primary kbd {
   #hud,
   .card {
     zoom: 0.56;
+  }
+}
+
+/* ---------------------------------------------------------------- touch -- */
+/* Phones and tablets: a thumb stick, action buttons, and a HUD sized to read. */
+
+body:not(.touch) .touch-only {
+  display: none !important;
+}
+body.touch .kb-only,
+body.touch kbd {
+  display: none !important;
+}
+@media (orientation: landscape) {
+  .portrait-only {
+    display: none !important;
+  }
+}
+
+html,
+body {
+  overscroll-behavior: none;
+}
+#app {
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+body.touch #scene {
+  touch-action: none;
+}
+
+#touch {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  touch-action: none;
+}
+#stick-zone {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  pointer-events: auto;
+  touch-action: none;
+}
+#stick {
+  position: absolute;
+  left: calc(env(safe-area-inset-left) + 24px);
+  bottom: calc(env(safe-area-inset-bottom) + 30px);
+  width: 124px;
+  height: 124px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.04) 40%, rgba(255, 255, 255, 0.13));
+  opacity: 0.6;
+  pointer-events: none;
+}
+#stick::after {
+  content: 'MOVE';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -19px;
+  text-align: center;
+  font: 800 10px/1 var(--sans);
+  letter-spacing: 0.16em;
+  color: rgba(238, 240, 246, 0.75);
+}
+#stick.active {
+  opacity: 1;
+}
+#stick.active::after {
+  content: none;
+}
+#stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(238, 240, 246, 0.88);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.55);
+}
+
+.tpad {
+  position: absolute;
+  right: calc(env(safe-area-inset-right) + 14px);
+  bottom: calc(env(safe-area-inset-bottom) + 14px);
+  width: 188px;
+  height: 182px;
+  pointer-events: none;
+}
+.tbtn {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(11, 13, 18, 0.66);
+  color: #fff;
+  font: 800 10.5px/1 var(--sans);
+  letter-spacing: 0.07em;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  backdrop-filter: blur(3px);
+  transition:
+    transform 0.06s,
+    background 0.12s,
+    opacity 0.2s;
+}
+.tbtn .glyph {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+.tbtn .glyph .line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tbtn .glyph .hole {
+  fill: rgba(11, 13, 18, 0.75);
+}
+.tbtn.down {
+  transform: scale(0.9);
+  background: rgba(255, 255, 255, 0.3);
+}
+.tbtn.punch {
+  right: 0;
+  bottom: 6px;
+  width: 88px;
+  height: 88px;
+  border-color: rgba(255, 81, 72, 0.9);
+  background: rgba(78, 14, 12, 0.66);
+}
+.tbtn.punch .glyph {
+  width: 30px;
+  height: 30px;
+  color: #ffb0a8;
+}
+.tbtn.dodge {
+  right: 100px;
+  bottom: 0;
+  width: 68px;
+  height: 68px;
+  border-color: rgba(120, 200, 255, 0.9);
+  background: rgba(10, 34, 56, 0.66);
+}
+.tbtn.dodge .glyph {
+  color: #a9dcff;
+}
+.tbtn.dodge.cooling {
+  opacity: 0.45;
+}
+.tbtn.use {
+  right: 10px;
+  bottom: 110px;
+  width: 68px;
+  height: 68px;
+}
+.tbtn.use.idle {
+  opacity: 0.6;
+}
+.tbtn.use.ready {
+  border-color: var(--green);
+  background: rgba(10, 60, 26, 0.75);
+  box-shadow: 0 0 0 4px rgba(88, 255, 138, 0.22);
+}
+.tbtn.use.ready .glyph {
+  color: var(--green);
+}
+.tbtn.use.urgent {
+  border-color: #fff;
+  background: #fff3c4;
+  color: #1a1404;
+  animation: urgent 0.22s infinite alternate;
+}
+.tbtn.eat {
+  right: 98px;
+  bottom: 86px;
+  width: 58px;
+  height: 58px;
+  border-color: rgba(255, 201, 60, 0.9);
+  background: rgba(56, 40, 6, 0.66);
+}
+.tbtn.eat .glyph {
+  width: 20px;
+  height: 20px;
+  color: #e9b45a;
+}
+.tbtn.eat b {
+  font-weight: 800;
+}
+.tbtn.eat.empty {
+  opacity: 0.35;
+}
+.tbtn.pause {
+  position: relative;
+  width: 44px;
+  height: auto;
+  min-height: 44px;
+  border-radius: 10px;
+}
+.tbtn.pause .glyph {
+  width: 18px;
+  height: 18px;
+}
+
+.use-badge {
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--green);
+  color: #06140b;
+  font: 800 10px/1.3 var(--sans);
+  letter-spacing: 0.08em;
+}
+.prompt.urgent .use-badge {
+  background: #1a1404;
+  color: #fff3c4;
+}
+.tip {
+  margin: -6px 0 14px;
+  font: 600 13px/1.4 var(--sans);
+  color: var(--amber);
+}
+
+/* HUD at phone size, in either orientation. */
+body.touch #hud,
+body.touch .card {
+  zoom: 1;
+}
+body.touch .keys {
+  display: none;
+}
+body.touch .hud-corner.tl,
+body.touch .hud-corner.tc,
+body.touch .hud-corner.tr {
+  top: calc(env(safe-area-inset-top) + 8px);
+}
+body.touch .hud-corner.tl {
+  left: calc(env(safe-area-inset-left) + 8px);
+}
+body.touch .hud-corner.tr {
+  right: calc(env(safe-area-inset-right) + 8px);
+}
+body.touch .hud-corner.tc {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 6px;
+}
+body.touch .panel {
+  padding: 6px 9px;
+  border-radius: 9px;
+}
+body.touch .vitals {
+  width: 178px;
+}
+body.touch .hp-row {
+  gap: 7px;
+}
+body.touch .who {
+  font-size: 11px;
+}
+body.touch .bar {
+  height: 10px;
+}
+body.touch #hp-num {
+  font-size: 13px;
+}
+body.touch .inv-row {
+  margin-top: 5px;
+  gap: 4px;
+}
+body.touch .chip {
+  padding: 1px 7px;
+  font-size: 11px;
+}
+body.touch .clock {
+  min-width: 0;
+  padding: 5px 12px 6px;
+}
+body.touch .clock-label {
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+}
+body.touch #clock {
+  font-size: 24px;
+}
+body.touch .objective {
+  width: min(250px, 30vw);
+}
+body.touch .small-label {
+  font-size: 9px;
+  margin-bottom: 3px;
+}
+body.touch #objective {
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+body.touch #location {
+  margin-top: 5px;
+  padding-top: 4px;
+  font-size: 10px;
+}
+body.touch .ai {
+  padding: 6px 8px;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+body.touch .ai .tag {
+  font-size: 9px;
+  margin-bottom: 3px;
+}
+body.touch .achievement {
+  padding: 7px 9px;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+body.touch .achievement .name {
+  font-size: 20px;
+}
+body.touch .prompt {
+  font-size: 13px;
+}
+body.touch .dialogue {
+  padding: 9px 13px 8px;
+}
+body.touch .speaker {
+  font-size: 17px;
+}
+body.touch .line {
+  margin-top: 5px;
+  font-size: 14px;
+  line-height: 1.38;
+  min-height: 3.9em;
+}
+body.touch .dialogue-foot {
+  font-size: 11.5px;
+  gap: 8px;
+}
+body.touch .dialogue-foot button {
+  padding: 9px 16px;
+  font-size: 13px;
+}
+
+body.touch .bark {
+  max-width: 220px;
+  font-size: 12.5px;
+}
+body.touch .foe {
+  width: 136px;
+}
+body.touch .foe-name {
+  white-space: normal;
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+/* Sideways: the AI feed runs down the left edge, well clear of Carl and of
+   anything charging him; the dialogue sits between the thumbs. */
+@media (orientation: landscape) {
+  body.touch .hud-corner.bl,
+  body.touch #hud.talking .hud-corner.bl {
+    left: calc(env(safe-area-inset-left) + 8px);
+    top: calc(env(safe-area-inset-top) + 84px);
+    bottom: auto;
+    width: min(240px, 30vw);
+    justify-content: flex-start;
+  }
+  body.touch .dialogue {
+    bottom: calc(env(safe-area-inset-bottom) + 8px);
+    width: min(460px, calc(100vw - 392px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  }
+}
+
+/* Upright: vitals and clock share the top row, the objective runs under them,
+   and the feed and dialogue sit above the thumbs. */
+@media (orientation: portrait) {
+  body.touch .hud-corner.tc {
+    left: auto;
+    right: calc(env(safe-area-inset-right) + 8px);
+    transform: none;
+  }
+  body.touch .hud-corner.tr {
+    top: calc(env(safe-area-inset-top) + 74px);
+    left: calc(env(safe-area-inset-left) + 8px);
+    align-items: stretch;
+  }
+  body.touch .objective {
+    width: auto;
+  }
+  body.touch .hud-corner.bl {
+    left: calc(env(safe-area-inset-left) + 8px);
+    right: calc(env(safe-area-inset-right) + 8px);
+    width: auto;
+    bottom: calc(env(safe-area-inset-bottom) + 212px);
+  }
+  body.touch .dialogue {
+    width: calc(100vw - 16px);
+    bottom: calc(env(safe-area-inset-bottom) + 212px);
+  }
+  /* The dialogue takes the feed's place; it comes back when the exchange ends. */
+  body.touch #hud.talking .hud-corner.bl {
+    visibility: hidden;
+  }
+}
+
+/* Title, pause and end cards: fit a phone, and scroll if they still cannot. */
+body.touch .overlay {
+  display: flex;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+body.touch .card {
+  margin: auto;
+  padding: 18px 18px 14px;
+}
+body.touch h1 {
+  font-size: clamp(52px, 16vw, 96px);
+}
+body.touch .premise {
+  margin-top: 10px;
+  font-size: 14.5px;
+}
+body.touch .controls {
+  margin: 12px 0 14px;
+  gap: 4px 14px;
+  font-size: 13px;
+}
+body.touch .credit {
+  margin-top: 12px;
+  padding-top: 10px;
+  font-size: 11px;
+}
+body.touch #end-stats {
+  margin: 12px 0 14px;
+}
+body.touch button {
+  touch-action: manipulation;
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  body.touch .card {
+    width: min(620px, 100%);
+    padding: 12px 18px 10px;
+  }
+  body.touch h1 {
+    font-size: 50px;
+  }
+  body.touch h2 {
+    font-size: 40px;
+  }
+  body.touch .eyebrow {
+    font-size: 10.5px;
+  }
+  body.touch .premise {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  body.touch .controls {
+    grid-template-columns: repeat(3, auto);
+    justify-content: center;
+    margin: 8px 0 10px;
+    font-size: 12px;
+  }
+  body.touch button.primary {
+    padding: 11px 22px;
+  }
+  body.touch .credit {
+    margin-top: 8px;
+    padding-top: 7px;
+    font-size: 10px;
+    line-height: 1.45;
+  }
+  body.touch #end-stats {
+    margin: 8px 0 10px;
+    font-size: 13px;
+  }
+  body.touch #end-stats dd.hero {
+    font-size: 20px;
   }
 }

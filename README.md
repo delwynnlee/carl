@@ -29,6 +29,25 @@ npm run preview  # serve the production bundle
 
 Also: **Q** skips Mordecai's exchange, **M** mutes, **Enter** starts and restarts.
 
+### On a phone or tablet
+
+Touch screens get on-screen controls automatically (add `?touch` to the URL to
+force them on elsewhere). It plays in either orientation; sideways shows more of
+the floor.
+
+| Control | Action |
+| --- | --- |
+| **Left thumb** anywhere on the left half | Drag to move: the stick appears under your thumb |
+| **PUNCH** | Punch in the direction Carl is facing |
+| **DODGE** | Dodge (dims while it recharges) |
+| **USE** | Interact; it lights up when something is in reach, and reads NEXT during Mordecai's exchange |
+| **EAT** | Eat the healing biscuit |
+| **Pause button** by the clock | Pause |
+
+Tap Mordecai's dialogue box for the next line, or **skip** to end it. Sound
+follows the phone's silent switch; every cue that matters, such as Donut's hiss,
+also shows on screen.
+
 ## The run
 
 1. **Entry landing.** The stairwell is behind a grate whose reader wants a
@@ -53,7 +72,8 @@ Also: **Q** skips Mordecai's exchange, **M** mutes, **Enter** starts and restart
 | `src/view/` | Three.js scene: world meshes, character models, effects, camera. Reads state, never writes it. |
 | `src/ui.ts` | HUD, pinned labels, dialogue, and the title / pause / end screens. |
 | `src/audio.ts` | Synthesised Web Audio cues. No audio assets. |
-| `src/input.ts` | Keyboard input; actions are edge-triggered. |
+| `src/input.ts` | Keyboard and touch input; actions are edge-triggered. |
+| `src/touch.ts` | On-screen thumb stick and buttons for touch screens. |
 | `src/main.ts` | The single animation loop, fixed-step clock, pause and retry. |
 
 All art is procedural (primitives and canvas textures) and all sound is

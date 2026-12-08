@@ -11,6 +11,7 @@ import type { InputFrame } from './game/sim.ts';
 import { createRun, timeRemaining } from './game/state.ts';
 import type { GameEvent, RunState } from './game/state.ts';
 import { Input } from './input.ts';
+import { TouchControls } from './touch.ts';
 import { Ui } from './ui.ts';
 import { GameView } from './view/view.ts';
 
@@ -40,6 +41,40 @@ const ui = new Ui({
   },
   mute: () => toggleMute(),
 });
+
+// Touch screens get an on-screen stick and buttons. They switch on for a
+// coarse pointer, for the first touch anywhere, or with ?touch in the URL.
+const touch = new TouchControls(input, () => audio.unlock());
+touch.onEnable(() => {
+  ui.setTouch(true, run);
+  layoutForTouch();
+});
+
+function layoutForTouch(): void {
+  // Upright phones: lift the picture so Carl sits above the thumbs.
+  const portrait = window.innerHeight > window.innerWidth;
+  view.setFrameLift(touch.enabled && portrait ? 0.1 : 0);
+}
+
+const params = new URLSearchParams(window.location.search);
+if (params.has('touch') || window.matchMedia?.('(pointer: coarse)').matches) touch.enable();
+window.addEventListener(
+  'pointerdown',
+  (e) => {
+    if (e.pointerType === 'touch') touch.enable();
+  },
+  { capture: true },
+);
+// Keep iOS from zooming or rubber-banding the page under the player's thumbs.
+// The title, pause and end cards may still scroll on very small screens.
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+document.addEventListener(
+  'touchmove',
+  (e) => {
+    if (!(e.target as Element | null)?.closest?.('.overlay')) e.preventDefault();
+  },
+  { passive: false },
+);
 
 function beginRun(): void {
   audio.unlock();
@@ -86,7 +121,10 @@ window.addEventListener('blur', () => setPaused(true));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) setPaused(true);
 });
-window.addEventListener('resize', () => view.resize());
+window.addEventListener('resize', () => {
+  view.resize();
+  layoutForTouch();
+});
 
 function pan(x: number): number {
   return Math.max(-1, Math.min(1, (x - run.carl.pos.x) / 12));
@@ -270,6 +308,7 @@ function frame(now: number): void {
   view.update(run, animDt, mode === 'title');
   view.render();
   ui.update(run, view, mode === 'playing' ? gameDt : 0);
+  touch.update(run, mode === 'playing' && run.phase === 'playing');
   ui.tickFade(realDt);
 }
 
@@ -278,7 +317,7 @@ view.reset(run);
 requestAnimationFrame(frame);
 
 // Opt-in test hook: add ?debug to the URL to inspect or nudge the live run.
-if (new URLSearchParams(window.location.search).has('debug')) {
+if (params.has('debug')) {
   (window as unknown as Record<string, unknown>).__floorOne = {
     get run() {
       return run;

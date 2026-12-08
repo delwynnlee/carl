@@ -7,7 +7,7 @@ import type { Vec2 } from './game/floor.ts';
 import { objectiveFor } from './game/sim.ts';
 import { TUNING, formatClock, formatElapsed, timeRemaining } from './game/state.ts';
 import type { RunState } from './game/state.ts';
-import { ACHIEVEMENTS, ANNOUNCEMENTS, BARKS, TITLE } from './game/text.ts';
+import { ACHIEVEMENTS, ANNOUNCEMENTS, BARKS, TITLE, withControls } from './game/text.ts';
 import type { AchievementId, AnnouncementId, BarkId } from './game/text.ts';
 import type { GameView } from './view/view.ts';
 
@@ -24,6 +24,15 @@ const CONTROLS: readonly [string, string][] = [
   ['E', 'interact'],
   ['H', 'eat biscuit'],
   ['Esc', 'pause'],
+];
+
+const TOUCH_CONTROLS: readonly [string, string][] = [
+  ['Left thumb', 'drag to move'],
+  ['PUNCH', 'punch'],
+  ['DODGE', 'dodge'],
+  ['USE', 'interact'],
+  ['EAT', 'eat biscuit'],
+  ['Pause', 'button by the clock'],
 ];
 
 interface FeedEntry {
@@ -93,6 +102,8 @@ export class Ui {
   private fadeT = 1;
   private fadeDur = 1;
   private lastObjective = '';
+  /** Touch layout: lines that name a control use the on-screen button names. */
+  private touch = false;
   /** Last value written to each node, so the DOM is only touched on change. */
   private readonly shown = new Map<HTMLElement, string>();
 
@@ -103,12 +114,18 @@ export class Ui {
     el('title-credit').textContent = TITLE.credit;
     for (const id of ['title-controls', 'pause-controls']) {
       const list = el(id);
-      for (const [key, what] of CONTROLS) {
-        const li = document.createElement('li');
-        const b = document.createElement('b');
-        b.textContent = key;
-        li.append(b, ` ${what}`);
-        list.append(li);
+      for (const [set, className] of [
+        [CONTROLS, 'kb-only'],
+        [TOUCH_CONTROLS, 'touch-only'],
+      ] as const) {
+        for (const [key, what] of set) {
+          const li = document.createElement('li');
+          li.className = className;
+          const b = document.createElement('b');
+          b.textContent = key;
+          li.append(b, ` ${what}`);
+          list.append(li);
+        }
       }
     }
     const keys = el('keys');
@@ -128,6 +145,11 @@ export class Ui {
   }
 
   /* --------------------------------------------------------------- screens -- */
+
+  setTouch(on: boolean, run: RunState): void {
+    this.touch = on;
+    if (run.dialogue) this.renderDialogue(run);
+  }
 
   showTitle(show: boolean): void {
     this.title.hidden = !show;
@@ -226,7 +248,7 @@ export class Ui {
   /* ---------------------------------------------------------------- events -- */
 
   announce(id: AnnouncementId): void {
-    const text = ANNOUNCEMENTS[id];
+    const text = withControls(ANNOUNCEMENTS[id], this.touch);
     const node = document.createElement('div');
     node.className = 'ai';
     const tag = document.createElement('span');
@@ -309,7 +331,7 @@ export class Ui {
     const l = d.lines[d.index];
     this.speaker.textContent = l.speaker === 'Donut' ? 'Princess Donut' : l.speaker;
     this.speaker.classList.toggle('donut', l.speaker === 'Donut');
-    this.line.textContent = l.text;
+    this.line.textContent = withControls(l.text, this.touch);
   }
 
   closeDialogue(): void {
@@ -337,19 +359,38 @@ export class Ui {
     return true;
   }
 
-  /** Pins a label up and to one side of Donut so it never covers Carl. */
+  /**
+   * Pins a label beside Donut where it does not cover Carl: above her on the
+   * side away from him if that fits on screen, otherwise the next free corner.
+   */
   private pinBeside(node: HTMLElement, view: GameView, run: RunState): boolean {
     const d = view.project(run.donut.pos, 0.75);
     if (!d.visible) return false;
-    const carl = view.project(run.carl.pos, 1.0);
+    const head = view.project(run.carl.pos, 2.0);
+    const feet = view.project(run.carl.pos, 0);
+    const half = Math.max(18, (feet.y - head.y) * 0.45);
+    const carl = { x0: feet.x - half, x1: feet.x + half, y0: head.y - 6, y1: feet.y + 8 };
     const w = node.offsetWidth;
     const h = node.offsetHeight;
-    const right = carl.x <= d.x;
-    const x = Math.round(Math.min(Math.max(right ? d.x + 16 : d.x - 16 - w, 6), window.innerWidth - w - 6));
-    const y = Math.round(Math.max(6, d.y - h - 4));
-    node.style.transformOrigin = right ? 'left bottom' : 'right bottom';
-    node.style.transform = `translate(${x}px, ${y}px)`;
-    node.classList.toggle('flip', !right);
+    const maxX = window.innerWidth - w - 6;
+    const maxY = window.innerHeight - h - 6;
+    const away = feet.x <= d.x;
+    const spots = [
+      { right: away, above: true },
+      { right: !away, above: true },
+      { right: away, above: false },
+      { right: !away, above: false },
+    ].map((s) => ({
+      ...s,
+      x: Math.round(Math.min(Math.max(s.right ? d.x + 16 : d.x - 16 - w, 6), maxX)),
+      y: Math.round(Math.min(Math.max(s.above ? d.y - h - 4 : d.y + 16, 6), maxY)),
+    }));
+    const clear = (s: { x: number; y: number }): boolean => s.x + w < carl.x0 || s.x > carl.x1 || s.y + h < carl.y0 || s.y > carl.y1;
+    const spot = spots.find(clear) ?? spots[0];
+    node.style.transformOrigin = `${spot.right ? 'left' : 'right'} ${spot.above ? 'bottom' : 'top'}`;
+    node.style.transform = `translate(${spot.x}px, ${spot.y}px)`;
+    node.classList.toggle('flip', !spot.right);
+    node.classList.toggle('below', !spot.above);
     return true;
   }
 
@@ -367,14 +408,16 @@ export class Ui {
     }
 
     // Inventory.
+    // Touch screens get shorter chips: the EAT button already shows the count.
     const biscuits = run.inventory.biscuits;
-    if (this.changed(this.biscuit, String(biscuits))) {
+    if (this.changed(this.biscuit, `${biscuits}:${this.touch}`)) {
       this.biscuit.className = biscuits > 0 ? 'chip have' : 'chip';
-      this.biscuit.replaceChildren(...(biscuits > 0 ? [this.kbd('H'), ` Healing biscuit ×${biscuits}`] : ['No biscuit']));
+      const label = this.touch ? `Biscuit ×${biscuits}` : ` Healing biscuit ×${biscuits}`;
+      this.biscuit.replaceChildren(...(biscuits > 0 ? [this.kbd('H'), label] : ['No biscuit']));
     }
-    if (this.changed(this.pass, String(run.inventory.pass))) {
+    if (this.changed(this.pass, `${run.inventory.pass}:${this.touch}`)) {
       this.pass.className = run.inventory.pass ? 'chip have pass' : 'chip';
-      this.pass.textContent = run.inventory.pass ? '✓ Maintenance pass' : 'No pass';
+      this.pass.textContent = run.inventory.pass ? (this.touch ? '✓ Pass' : '✓ Maintenance pass') : 'No pass';
     }
 
     // Clock.

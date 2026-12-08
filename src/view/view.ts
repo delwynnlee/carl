@@ -59,6 +59,10 @@ export class GameView {
 
   private readonly camTarget = new THREE.Vector3();
   private zoom = 1;
+  /** Extra camera distance for tall portrait screens, so the room still fits across. */
+  private frameScale = 1;
+  /** Fraction of the screen height to lift the picture by, clear of on-screen thumbs. */
+  private frameLift = 0;
   private shake = 0;
   /** Screen shake is cut right down for players who ask for reduced motion. */
   private readonly shakeScale = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0.2 : 1;
@@ -155,10 +159,24 @@ export class GameView {
     const w = window.innerWidth;
     const h = window.innerHeight;
     this.renderer.setSize(w, h, false);
-    this.camera.aspect = w / h;
+    const aspect = w / h;
+    this.camera.aspect = aspect;
     // Keep the play area in view on narrow windows by pulling the camera back.
-    this.camera.fov = this.camera.aspect < 1.5 ? 38 + (1.5 - this.camera.aspect) * 22 : 38;
+    this.camera.fov = aspect < 1.5 ? 38 + (1.5 - aspect) * 22 : 38;
+    // On a phone held upright, also back off until about 40 degrees show across,
+    // so a charge from the side starts on screen.
+    const across = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * aspect;
+    this.frameScale = Math.min(1.6, Math.max(1, Math.tan(THREE.MathUtils.degToRad(20)) / across));
+    if (this.frameLift > 0) this.camera.setViewOffset(w, h, 0, Math.round(this.frameLift * h), w, h);
+    else this.camera.clearViewOffset();
     this.camera.updateProjectionMatrix();
+  }
+
+  /** Lifts the picture by a fraction of the screen height (touch controls cover the bottom). */
+  setFrameLift(fraction: number): void {
+    if (fraction === this.frameLift) return;
+    this.frameLift = fraction;
+    this.resize();
   }
 
   reset(run: RunState): void {
@@ -472,7 +490,8 @@ export class GameView {
 
   private placeCamera(dt: number): void {
     const t = this.camTarget;
-    this.camera.position.set(t.x, t.y + CAMERA_OFFSET.y * this.zoom, t.z + CAMERA_OFFSET.z * this.zoom);
+    const reach = this.zoom * this.frameScale;
+    this.camera.position.set(t.x, t.y + CAMERA_OFFSET.y * reach, t.z + CAMERA_OFFSET.z * reach);
     this.camera.lookAt(t.x, t.y + 0.6, t.z);
     if (this.shake > 0 && dt > 0) {
       const amount = this.shake * this.shakeScale;

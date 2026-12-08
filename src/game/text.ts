@@ -34,7 +34,7 @@ export const MORDECAI_INTRO: readonly DialogueLine[] = [
   {
     speaker: 'Mordecai',
     text:
-      "He blocks while he's watching you. So let him charge, get out of the lane (Shift), and hit him while " +
+      "He blocks while he's watching you. So let him charge, get out of the lane ({dodge}), and hit him while " +
       "he's winded. Your cat will hiss a beat before he goes. Trust the cat.",
   },
   {
@@ -49,7 +49,7 @@ export const MORDECAI_INTRO: readonly DialogueLine[] = [
   },
   {
     speaker: 'Mordecai',
-    text: "Here. One healing biscuit. Press H when it hurts. Now go. The floor's on a clock.",
+    text: "Here. One healing biscuit. {eat} when it hurts. Now go. The floor's on a clock.",
   },
 ];
 
@@ -96,7 +96,7 @@ export const ANNOUNCEMENTS: Record<AnnouncementId, string> = {
   foremanWakes:
     'New mob: Goblin Foreman, level 3. Wears the maintenance pass on a lanyard. Blocks with the clipboard. Charges with his whole heart.',
   blocked: 'Blocked! He guards while he is watching you. Punch him when he is winding up, winded, or seeing stars.',
-  biscuitGiven: 'Item received: Healing Biscuit. Slightly stale. Press H to eat it.',
+  biscuitGiven: 'Item received: Healing Biscuit. Slightly stale. {eat} to eat it.',
   biscuitEaten: 'Biscuit consumed. The viewers at home could hear the crunch.',
   biscuitFull: 'You are at full health. The biscuit stays in your waistband. Do not ask where.',
   passTaken: 'Item acquired: Maintenance Pass. It opens one grate. It is also the nicest thing you own.',
@@ -151,6 +151,17 @@ export const BARKS: Record<BarkId, string> = {
   gateOpen: 'Finally. Stairs. After me. Well. Beside me.',
   threshold: 'I was right behind you the entire time.',
 };
+
+/** Lines that name a control say it the way this player presses it. */
+const CONTROL_WORDS = {
+  keyboard: { dodge: 'Shift', eat: 'Press H' },
+  touch: { dodge: 'DODGE', eat: 'Tap EAT' },
+} as const;
+
+export function withControls(text: string, touch: boolean): string {
+  const words = touch ? CONTROL_WORDS.touch : CONTROL_WORDS.keyboard;
+  return text.replace(/\{(dodge|eat)\}/g, (_, key: 'dodge' | 'eat') => words[key]);
+}
 
 export const OBJECTIVES = {
   talk: 'Find a way past the stairwell grate. Try the lit doorway: the Tutorial Guild.',
