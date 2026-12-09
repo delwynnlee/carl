@@ -67,7 +67,9 @@ window.addEventListener(
 );
 // Keep iOS from zooming or rubber-banding the page under the player's thumbs.
 // The title, pause and end cards may still scroll on very small screens.
-document.addEventListener('gesturestart', (e) => e.preventDefault());
+for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(type, (e) => e.preventDefault());
+}
 document.addEventListener(
   'touchmove',
   (e) => {

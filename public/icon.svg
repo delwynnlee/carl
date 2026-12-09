@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>Floor One</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#171b2c"/>
+      <stop offset="1" stop-color="#07080b"/>
+    </linearGradient>
+    <radialGradient id="pit" cx="760" cy="860" r="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#58ff8a" stop-opacity="0.62"/>
+      <stop offset="0.5" stop-color="#58ff8a" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#58ff8a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stairs" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9dffb8"/>
+      <stop offset="1" stop-color="#33e86f"/>
+    </linearGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6e4"/>
+      <stop offset="1" stop-color="#f1d9ae"/>
+    </linearGradient>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+  </defs>
+
+  <!-- Full-bleed background: the platform rounds the corners itself. -->
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#pit)"/>
+
+  <g id="art">
+    <!-- The green light of the stairwell, spilling up from below. -->
+    <path d="M170 500H400V690H620V880H860" fill="none" stroke="#58ff8a" stroke-opacity="0.55" stroke-width="120" stroke-linejoin="miter" stroke-linecap="butt" filter="url(#soft)"/>
+
+    <!-- Stairs down, the same glyph as the in-game signs. -->
+    <path d="M150 500H400V690H620V880H880" fill="none" stroke="#0b0d12" stroke-opacity="0.55" stroke-width="112" stroke-linejoin="miter" stroke-linecap="butt" transform="translate(10 14)"/>
+    <path d="M150 500H400V690H620V880H880" fill="none" stroke="url(#stairs)" stroke-width="112" stroke-linejoin="miter" stroke-linecap="butt"/>
+
+    <!-- Princess Donut, a show Persian, sitting on the top step. -->
+    <g transform="translate(286 444) scale(1.08)">
+      <ellipse cx="6" cy="6" rx="168" ry="20" fill="#0b0d12" opacity="0.5"/>
+      <!-- plume tail -->
+      <path d="M120 -26C214 -22 236 -116 188 -176" fill="none" stroke="url(#fur)" stroke-width="60" stroke-linecap="round"/>
+      <!-- body, with a fluffy chest -->
+      <path d="M-142 0C-156-92-96-150 0-150S156-92 142 0Z" fill="url(#fur)"/>
+      <!-- ears: small and rounded, as a Persian's are -->
+      <path d="M-128-258C-146-296-124-318-92-308C-70-300-54-284-48-266Z" fill="url(#fur)"/>
+      <path d="M128-258C146-296 124-318 92-308C70-300 54-284 48-266Z" fill="url(#fur)"/>
+      <path d="M-112-276C-118-292-108-300-96-296C-86-292-80-284-78-276Z" fill="#ff9ccd"/>
+      <path d="M112-276C118-292 108-300 96-296C86-292 80-284 78-276Z" fill="#ff9ccd"/>
+      <!-- wide, flat face with cheek ruff -->
+      <ellipse cx="0" cy="-196" rx="148" ry="112" fill="url(#fur)"/>
+      <circle cx="-122" cy="-150" r="42" fill="#f6e4c2"/>
+      <circle cx="122" cy="-150" r="42" fill="#f6e4c2"/>
+      <circle cx="-74" cy="-112" r="40" fill="#f3dfb8"/>
+      <circle cx="74" cy="-112" r="40" fill="#f3dfb8"/>
+      <!-- eyes, nose -->
+      <ellipse cx="-54" cy="-202" rx="23" ry="28" fill="#0b0d12"/>
+      <ellipse cx="54" cy="-202" rx="23" ry="28" fill="#0b0d12"/>
+      <circle cx="-47" cy="-212" r="8" fill="#fff"/>
+      <circle cx="61" cy="-212" r="8" fill="#fff"/>
+      <path d="M-13-166H13L0-152Z" fill="#ff6fb5"/>
+      <!-- collar and jewel -->
+      <path d="M-96-84Q0-46 96-84" fill="none" stroke="#ff7ad9" stroke-width="24" stroke-linecap="round"/>
+      <circle cx="0" cy="-58" r="21" fill="#ffd84a" stroke="#0b0d12" stroke-width="6"/>
+    </g>
+  </g>
+</svg>

@@ -15,6 +15,9 @@
 
 * {
   box-sizing: border-box;
+  /* A quick second tap is a game action, never a zoom. Controls that need more
+     (the stick, the scroll-able cards) set their own value below this one. */
+  touch-action: manipulation;
 }
 
 html,

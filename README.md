@@ -46,7 +46,12 @@ the floor.
 
 Tap Mordecai's dialogue box for the next line, or **skip** to end it. Sound
 follows the phone's silent switch; every cue that matters, such as Donut's hiss,
-also shows on screen.
+also shows on screen. Double-tap zoom is switched off everywhere.
+
+To play it full screen like an app, open the page in Safari, tap **Share**, then
+**Add to Home Screen**. The icon (`public/icon.svg`, rendered to the PNG sizes in
+`public/`) is picked up when the shortcut is added, so remove and re-add an old
+shortcut to refresh it.
 
 ## The run
 
